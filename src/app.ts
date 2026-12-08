@@ -36,6 +36,14 @@ export const buildApp = () => {
     reply: FastifyReply,
   ) {
     await request.jwtVerify();
+
+    const subject = z.uuid().safeParse(request.user.sub);
+
+    if (!subject.success) {
+      return reply.status(401).send({
+        error: 'Invalid token',
+      });
+    }
   });
   
   app.setValidatorCompiler(validatorCompiler);
